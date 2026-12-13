@@ -43,7 +43,6 @@ export function HierarchyDashboard({
 }: HierarchyDashboardProps) {
   const [selectedProvince, setSelectedProvince] = useState<string>(user?.province || 'ALL');
   const [selectedDistrict, setSelectedDistrict] = useState<string>(user?.district || 'ALL');
-  const [selectedExamLevel, setSelectedExamLevel] = useState<'ALL' | ExamLevel>('ALL');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -59,12 +58,9 @@ export function HierarchyDashboard({
       ) {
         return false;
       }
-      if (selectedExamLevel !== 'ALL' && s.examLevel !== selectedExamLevel) {
-        return false;
-      }
-      return true;
+      return s.examLevel === 'Grade 7 Primary Leaving Examination';
     });
-  }, [submissions, user, selectedProvince, selectedDistrict, selectedExamLevel]);
+  }, [submissions, user, selectedProvince, selectedDistrict]);
 
   const districtRanks = useMemo(() => {
     const map = new Map<
@@ -454,15 +450,6 @@ export function HierarchyDashboard({
               ))}
             </select>
           )}
-          <select
-            value={selectedExamLevel}
-            onChange={(e) => setSelectedExamLevel(e.target.value as 'ALL' | ExamLevel)}
-            className="px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white"
-          >
-            <option value="ALL">All Exam Levels</option>
-            <option value="Grade 7 Primary Leaving Examination">Grade 7 Primary</option>
-            <option value="Grade 12 Certificate">Grade 12 Certificate</option>
-          </select>
 
           <button
             type="button"

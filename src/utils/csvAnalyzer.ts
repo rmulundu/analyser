@@ -212,28 +212,14 @@ export function parseAndAnalyzeCsv(
     }
   }
 
-  const hasG7Columns =
-    subjectCols.some((s) => /^(engl|ss|maths|is|zl|sp1|sp2)$/i.test(s.name)) ||
-    maxMarkObserved > 100;
-
   const detectedFormat: AnalysisResult['detectedFormat'] =
     options.examLevel === 'Grade 7 Primary Leaving Examination'
       ? 'ecz-g7'
-      : options.examLevel === 'Grade 12 Certificate'
-        ? maxMarkObserved <= 9 && maxMarkObserved >= 1
-          ? 'ecz-g9-12'
-          : 'generic-marks'
-        : hasG7Columns
-          ? 'ecz-g7'
-          : maxMarkObserved <= 9 && maxMarkObserved >= 1
-            ? 'ecz-g9-12'
-            : 'generic-marks';
+      : maxMarkObserved <= 9 && maxMarkObserved >= 1
+        ? 'ecz-g9-12'
+        : 'ecz-g7';
 
-  const examLevel: ExamLevel =
-    options.examLevel ||
-    (detectedFormat === 'ecz-g7'
-      ? 'Grade 7 Primary Leaving Examination'
-      : 'Grade 12 Certificate');
+  const examLevel: ExamLevel = options.examLevel || 'Grade 7 Primary Leaving Examination';
 
   const isG7Scale = detectedFormat === 'ecz-g7';
   const isGrade1To9Scale = detectedFormat === 'ecz-g9-12';

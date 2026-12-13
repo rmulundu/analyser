@@ -1,6 +1,6 @@
 export type UserRole = 'admin' | 'peo' | 'debs' | 'teacher';
 
-export type ExamLevel = 'Grade 7 Primary Leaving Examination' | 'Grade 12 Certificate';
+export type ExamLevel = 'Grade 7 Primary Leaving Examination';
 
 export interface GenderCount {
   m: number;

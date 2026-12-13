@@ -54,7 +54,7 @@ export function LandingPage({
           </h2>
 
           <p className="mt-3 text-base text-slate-600 max-w-xl mx-auto">
-            Grade 7 &amp; Grade 12 examination analytics, charts, and branded PDF reports.
+            Grade 7 Primary Leaving Examination analytics, charts, and branded PDF reports.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -129,7 +129,7 @@ export function LandingPage({
                 CSV Templates &amp; Validation
               </h3>
               <p className="text-sm text-slate-600 mt-1">
-                Download Grade 7 or Grade 12 templates, fill marks, and validate before upload.
+                Download the Grade 7 template, fill marks, and validate before upload.
               </p>
             </div>
           </div>
@@ -239,7 +239,7 @@ export function LandingPage({
             Support &amp; Provisioning
           </h2>
           <p className="text-sm text-blue-100 mt-1">
-            Grade 7 &amp; Grade 12 Academic Analytics Platform
+            Grade 7 Academic Analytics Platform
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-5 text-xs sm:text-sm text-blue-100">
             <span className="inline-flex items-center gap-1.5">

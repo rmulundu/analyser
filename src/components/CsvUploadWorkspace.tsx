@@ -37,10 +37,8 @@ import {
   CSV_TEMPLATE_GUIDES,
   G7_CERTIFICATION_GUIDE,
   PROVINCE_NAMES,
-  SAMPLE_G12_CSV,
   SAMPLE_G7_CSV,
   ZAMBIA_PROVINCES,
-  buildG12TemplateCsv,
   buildG7TemplateCsv,
 } from '../data/zambiaGeo';
 import { triggerBlobDownload } from '../utils/exportReports';
@@ -154,24 +152,18 @@ export function CsvUploadWorkspace({
     return warnings;
   };
 
-  const handleDownloadTemplate = (targetLevel: ExamLevel) => {
+  const handleDownloadTemplate = (_targetLevel?: ExamLevel) => {
     const teacherSchoolName = user?.role === 'teacher' ? user.schoolName : undefined;
     const teacherCenterCode = user?.role === 'teacher' ? user.schoolCenterCode : undefined;
-    if (targetLevel === 'Grade 7 Primary Leaving Examination') {
-      const csv = buildG7TemplateCsv(
-        teacherSchoolName || 'YOUR SCHOOL NAME',
-        teacherCenterCode || '20411'
-      );
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      triggerBlobDownload(
-        blob,
-        `Edulincore_Grade7_Template_${(teacherCenterCode || 'CENTER').replace(/[^a-zA-Z0-9_-]/g, '')}.csv`
-      );
-    } else {
-      const csv = buildG12TemplateCsv();
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      triggerBlobDownload(blob, 'Edulincore_Grade12_Certificate_Template.csv');
-    }
+    const csv = buildG7TemplateCsv(
+      teacherSchoolName || 'YOUR SCHOOL NAME',
+      teacherCenterCode || '20411'
+    );
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    triggerBlobDownload(
+      blob,
+      `Edulincore_Grade7_Template_${(teacherCenterCode || 'CENTER').replace(/[^a-zA-Z0-9_-]/g, '')}.csv`
+    );
   };
 
   const processCsvText = (text: string, fileName: string, levelOverride?: ExamLevel) => {
@@ -295,28 +287,8 @@ export function CsvUploadWorkspace({
               </p>
             </div>
 
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl shrink-0">
-              {(
-                [
-                  'Grade 7 Primary Leaving Examination',
-                  'Grade 12 Certificate',
-                ] as ExamLevel[]
-              ).map((levelOpt) => (
-                <button
-                  key={levelOpt}
-                  type="button"
-                  onClick={() => setExamLevel(levelOpt)}
-                  className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
-                    examLevel === levelOpt
-                      ? 'bg-white text-[#143284] shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {levelOpt === 'Grade 7 Primary Leaving Examination'
-                    ? 'Grade 7 Primary'
-                    : 'Grade 12 Certificate'}
-                </button>
-              ))}
+            <div className="px-3.5 py-2 bg-slate-100 rounded-xl text-xs font-semibold text-[#143284] shrink-0">
+              Grade 7 Primary Leaving Examination
             </div>
           </div>
 
@@ -479,20 +451,6 @@ export function CsvUploadWorkspace({
               className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-medium rounded-lg transition-colors cursor-pointer"
             >
               <span>Preview Sample Grade 7</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                processCsvText(
-                  SAMPLE_G12_CSV,
-                  'Grade12_Certificate_Sample.csv',
-                  'Grade 12 Certificate'
-                )
-              }
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-medium rounded-lg transition-colors cursor-pointer"
-            >
-              <span>Preview Sample Grade 12</span>
             </button>
           </div>
 
@@ -733,16 +691,9 @@ export function CsvUploadWorkspace({
             <div className="flex flex-wrap items-end gap-2.5">
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">Exam Level</label>
-                <select
-                  value={examLevel}
-                  onChange={(e) => setExamLevel(e.target.value as ExamLevel)}
-                  className="px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white"
-                >
-                  <option value="Grade 7 Primary Leaving Examination">
-                    Grade 7 Primary Leaving Examination
-                  </option>
-                  <option value="Grade 12 Certificate">Grade 12 Certificate</option>
-                </select>
+                <div className="px-3 py-2 text-xs font-medium text-slate-700 border border-slate-200 rounded-lg bg-slate-50">
+                  Grade 7 Primary Leaving Examination
+                </div>
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">Term / Sitting</label>
