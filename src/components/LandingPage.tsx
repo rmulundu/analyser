@@ -239,7 +239,7 @@ export function LandingPage({
             Support &amp; Provisioning
           </h2>
           <p className="text-sm text-blue-100 mt-1">
-            analyser.edulincore.site
+            Grade 7 &amp; Grade 12 Academic Analytics Platform
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-5 text-xs sm:text-sm text-blue-100">
             <span className="inline-flex items-center gap-1.5">

@@ -44,7 +44,7 @@ const DEFAULT_BRANDING: BrandingConfig = {
   subHeader: 'Ministry of Education · Academic Performance Analytics',
   primaryColor: '#143284',
   accentColor: '#15803D',
-  footerText: 'Generated via Edulincore Result Analyser (analyser.edulincore.site)',
+  footerText: 'Generated via Edulincore Result Analyser',
   logoDataUrl: '',
 };
 
@@ -845,7 +845,7 @@ export default function App() {
 
       <footer className="border-t border-slate-200 bg-white mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-          <span>Edulincore Result Analyser · analyser.edulincore.site</span>
+          <span>Edulincore Result Analyser · Academic Performance Platform</span>
           <span>EduLinCore Technologies · support@edulincore.com</span>
         </div>
       </footer>

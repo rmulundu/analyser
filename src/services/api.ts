@@ -39,7 +39,7 @@ const DEFAULT_BRANDING: BrandingConfig = {
   subHeader: 'Ministry of Education · Academic Performance Analytics',
   primaryColor: '#143284',
   accentColor: '#15803D',
-  footerText: 'Generated via Edulincore Result Analyser (analyser.edulincore.site)',
+  footerText: 'Generated via Edulincore Result Analyser',
   logoDataUrl: '',
 };
 
