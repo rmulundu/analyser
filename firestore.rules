@@ -1,0 +1,331 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email is string;
+    }
+
+    function isBootstrapAdminEmail() {
+      return isVerifiedUser() && request.auth.token.email.lower() == 'mulunduminarm@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        isBootstrapAdminEmail() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function hasUserProfile() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isValidAdminDoc(data) {
+      return data.keys().hasAll(['uid', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'role', 'createdAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidUserDoc(data) {
+      return data.keys().hasAll([
+          'uid', 'role', 'username', 'fullName', 'email', 'phoneNumber',
+          'province', 'district', 'schoolName', 'schoolCenterCode',
+          'status', 'inviteId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'role', 'username', 'fullName', 'email', 'phoneNumber',
+          'province', 'district', 'schoolName', 'schoolCenterCode',
+          'status', 'inviteId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.role in ['admin', 'peo', 'debs', 'teacher'] &&
+        data.username is string && data.username.size() >= 3 && data.username.size() <= 48 &&
+        data.username.matches('^[a-zA-Z0-9._\\-]+$') &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+        data.email is string && data.email.size() <= 120 &&
+        data.phoneNumber is string && data.phoneNumber.size() <= 32 &&
+        data.province is string && data.province.size() <= 60 &&
+        data.district is string && data.district.size() <= 60 &&
+        data.schoolName is string && data.schoolName.size() <= 140 &&
+        data.schoolCenterCode is string && data.schoolCenterCode.size() <= 40 &&
+        data.status in ['active', 'pending', 'disabled'] &&
+        data.inviteId is string && data.inviteId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOfficialInvite(data) {
+      return data.keys().hasAll([
+          'role', 'username', 'fullName', 'email', 'province', 'district',
+          'status', 'claimedByUid', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'role', 'username', 'fullName', 'email', 'province', 'district',
+          'status', 'claimedByUid', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.role in ['peo', 'debs'] &&
+        data.username is string && data.username.size() >= 3 && data.username.size() <= 48 &&
+        data.username.matches('^[a-zA-Z0-9._\\-]+$') &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        data.province is string && data.province.size() >= 1 && data.province.size() <= 60 &&
+        data.district is string && data.district.size() <= 60 &&
+        data.status in ['pending', 'claimed', 'disabled'] &&
+        data.claimedByUid is string && data.claimedByUid.size() <= 128 &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGenderCount(g) {
+      return g is map &&
+        g.keys().hasAll(['m', 'f', 't']) &&
+        g.keys().hasOnly(['m', 'f', 't']) &&
+        g.m is int && g.m >= 0 &&
+        g.f is int && g.f >= 0 &&
+        g.t is int && g.t >= 0;
+    }
+
+    function isValidGenderRate(g) {
+      return g is map &&
+        g.keys().hasAll(['m', 'f', 't']) &&
+        g.keys().hasOnly(['m', 'f', 't']) &&
+        g.m is number && g.m >= 0 && g.m <= 100 &&
+        g.f is number && g.f >= 0 && g.f <= 100 &&
+        g.t is number && g.t >= 0 && g.t <= 100;
+    }
+
+    function isValidSummary(summary) {
+      return summary is map &&
+        summary.keys().hasAll(['entered', 'sat', 'absent', 'pass1to3', 'subjectStats', 'divisions', 'atRiskCount']) &&
+        summary.keys().hasOnly(['entered', 'sat', 'absent', 'pass1to3', 'subjectStats', 'divisions', 'atRiskCount', 'rawCsvPreview']) &&
+        isValidGenderCount(summary.entered) &&
+        isValidGenderCount(summary.sat) &&
+        isValidGenderCount(summary.absent) &&
+        isValidGenderRate(summary.pass1to3) &&
+        summary.subjectStats is list && summary.subjectStats.size() <= 40 &&
+        (summary.subjectStats.size() == 0 || summary.subjectStats[0] is map) &&
+        summary.divisions is list && summary.divisions.size() <= 10 &&
+        (summary.divisions.size() == 0 || summary.divisions[0] is map) &&
+        summary.atRiskCount is int && summary.atRiskCount >= 0 &&
+        (!('rawCsvPreview' in summary) || (summary.rawCsvPreview is string && summary.rawCsvPreview.size() <= 150000));
+    }
+
+    function isValidSubmission(data) {
+      return data.keys().hasAll([
+          'submittedByUserId', 'submittedByUsername', 'schoolName', 'schoolCenterCode',
+          'province', 'district', 'examLevel', 'academicYear', 'term', 'fileName',
+          'totalCandidates', 'femaleCount', 'maleCount', 'passRate', 'qualityPassRate',
+          'meanScore', 'summary', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'submittedByUserId', 'submittedByUsername', 'schoolName', 'schoolCenterCode',
+          'province', 'district', 'examLevel', 'academicYear', 'term', 'fileName',
+          'totalCandidates', 'femaleCount', 'maleCount', 'passRate', 'qualityPassRate',
+          'meanScore', 'summary', 'createdAt'
+        ]) &&
+        data.submittedByUserId is string && data.submittedByUserId.size() >= 1 && data.submittedByUserId.size() <= 128 &&
+        data.submittedByUsername is string && data.submittedByUsername.size() >= 1 && data.submittedByUsername.size() <= 48 &&
+        data.schoolName is string && data.schoolName.size() >= 1 && data.schoolName.size() <= 140 &&
+        data.schoolCenterCode is string && data.schoolCenterCode.size() >= 1 && data.schoolCenterCode.size() <= 40 &&
+        data.province is string && data.province.size() >= 1 && data.province.size() <= 60 &&
+        data.district is string && data.district.size() >= 1 && data.district.size() <= 60 &&
+        data.examLevel is string && data.examLevel.size() >= 1 && data.examLevel.size() <= 60 &&
+        data.academicYear is string && data.academicYear.size() >= 1 && data.academicYear.size() <= 16 &&
+        data.term is string && data.term.size() >= 1 && data.term.size() <= 40 &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 160 &&
+        data.totalCandidates is int && data.totalCandidates > 0 &&
+        data.femaleCount is int && data.femaleCount >= 0 &&
+        data.maleCount is int && data.maleCount >= 0 &&
+        data.passRate is number && data.passRate >= 0 && data.passRate <= 100 &&
+        data.qualityPassRate is number && data.qualityPassRate >= 0 && data.qualityPassRate <= 100 &&
+        data.meanScore is number && data.meanScore >= 0 && data.meanScore <= 10000 &&
+        isValidSummary(data.summary) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidBranding(data) {
+      return data.keys().hasAll([
+          'organizationName', 'subHeader', 'primaryColor', 'accentColor',
+          'footerText', 'logoDataUrl', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'organizationName', 'subHeader', 'primaryColor', 'accentColor',
+          'footerText', 'logoDataUrl', 'updatedAt'
+        ]) &&
+        data.organizationName is string && data.organizationName.size() >= 1 && data.organizationName.size() <= 120 &&
+        data.subHeader is string && data.subHeader.size() <= 180 &&
+        data.primaryColor is string && data.primaryColor.size() == 7 && data.primaryColor.matches('^#[0-9A-Fa-f]{6}$') &&
+        data.accentColor is string && data.accentColor.size() == 7 && data.accentColor.matches('^#[0-9A-Fa-f]{6}$') &&
+        data.footerText is string && data.footerText.size() <= 200 &&
+        data.logoDataUrl is string && data.logoDataUrl.size() <= 500000 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isMatchingOfficialClaim(data) {
+      return data.role in ['debs', 'peo'] &&
+        data.status == 'active' &&
+        data.inviteId.size() > 0 &&
+        isValidId(data.inviteId) &&
+        exists(/databases/$(database)/documents/officialInvites/$(data.inviteId)) &&
+        get(/databases/$(database)/documents/officialInvites/$(data.inviteId)).data.status == 'pending' &&
+        get(/databases/$(database)/documents/officialInvites/$(data.inviteId)).data.email == request.auth.token.email.lower() &&
+        get(/databases/$(database)/documents/officialInvites/$(data.inviteId)).data.role == data.role &&
+        get(/databases/$(database)/documents/officialInvites/$(data.inviteId)).data.province == data.province &&
+        get(/databases/$(database)/documents/officialInvites/$(data.inviteId)).data.district == data.district &&
+        getAfter(/databases/$(database)/documents/officialInvites/$(data.inviteId)).data.status == 'claimed' &&
+        getAfter(/databases/$(database)/documents/officialInvites/$(data.inviteId)).data.claimedByUid == request.auth.uid;
+    }
+
+    function canReadSubmission(docData) {
+      return isAdmin() || (
+        hasUserProfile() &&
+        getUserData().status == 'active' && (
+          (getUserData().role == 'teacher' && docData.submittedByUserId == request.auth.uid) ||
+          (getUserData().role == 'debs' && docData.province == getUserData().province && docData.district == getUserData().district) ||
+          (getUserData().role == 'peo' && docData.province == getUserData().province)
+        )
+      );
+    }
+
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    match /admins/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isBootstrapAdminEmail() &&
+        isValidAdminDoc(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isVerifiedUser() && isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUserDoc(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email.lower() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          (isBootstrapAdminEmail() && incoming().role == 'admin' && incoming().status == 'active') ||
+          (incoming().role == 'teacher' && incoming().status == 'active' && incoming().inviteId == '') ||
+          isMatchingOfficialClaim(incoming())
+        );
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserDoc(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() &&
+            incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'province', 'district', 'schoolName', 'schoolCenterCode', 'fullName', 'phoneNumber', 'updatedAt'
+            ])) ||
+          (request.auth.uid == userId &&
+            incoming().role == existing().role &&
+            incoming().status == existing().status &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'phoneNumber', 'schoolName', 'schoolCenterCode', 'province', 'district', 'updatedAt'
+            ]))
+        );
+      allow delete: if isVerifiedUser() && isValidId(userId) && isAdmin() && userId != request.auth.uid && existing().role != 'admin';
+    }
+
+    match /officialInvites/{inviteId} {
+      allow get: if isVerifiedUser() && isValidId(inviteId) && (isAdmin() || existing().email == request.auth.token.email.lower());
+      allow list: if isVerifiedUser() && (isAdmin() || existing().email == request.auth.token.email.lower());
+      allow create: if isVerifiedUser() &&
+        isValidId(inviteId) &&
+        isAdmin() &&
+        isValidOfficialInvite(incoming()) &&
+        incoming().status == 'pending' &&
+        incoming().claimedByUid == '' &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(inviteId) &&
+        isValidOfficialInvite(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'province', 'district', 'fullName', 'role', 'updatedAt'
+            ])) ||
+          (existing().status == 'pending' &&
+            existing().email == request.auth.token.email.lower() &&
+            incoming().status == 'claimed' &&
+            incoming().claimedByUid == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'claimedByUid', 'updatedAt'
+            ]))
+        );
+      allow delete: if isVerifiedUser() && isValidId(inviteId) && isAdmin();
+    }
+
+    match /submissions/{submissionId} {
+      allow get: if isVerifiedUser() && isValidId(submissionId) && canReadSubmission(existing());
+      allow list: if isVerifiedUser() && canReadSubmission(existing());
+      allow create: if isVerifiedUser() &&
+        isValidId(submissionId) &&
+        isValidSubmission(incoming()) &&
+        incoming().submittedByUserId == request.auth.uid &&
+        incoming().createdAt == request.time && (
+          isAdmin() ||
+          (hasUserProfile() &&
+            getUserData().status == 'active' &&
+            getUserData().role == 'teacher' &&
+            incoming().province == getUserData().province &&
+            incoming().district == getUserData().district)
+        );
+      allow delete: if isVerifiedUser() && isValidId(submissionId) && (isAdmin() || existing().submittedByUserId == request.auth.uid);
+    }
+
+    match /branding/{docId} {
+      allow get: if docId == 'default';
+      allow create, update: if isVerifiedUser() &&
+        docId == 'default' &&
+        isAdmin() &&
+        isValidBranding(incoming()) &&
+        incoming().updatedAt == request.time;
+    }
+  }
+}

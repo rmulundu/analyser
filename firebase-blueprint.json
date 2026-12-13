@@ -1,0 +1,173 @@
+{
+  "entities": {
+    "AdminMarker": {
+      "title": "Admin Marker",
+      "description": "Server-verified System Administrator identity record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated user profile containing role, jurisdiction, and contact details.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "role": { "type": "string", "enum": ["admin", "peo", "debs", "teacher"] },
+        "username": { "type": "string", "minLength": 3, "maxLength": 48, "pattern": "^[a-zA-Z0-9._-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "phoneNumber": { "type": "string", "minLength": 0, "maxLength": 32 },
+        "province": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "district": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "schoolName": { "type": "string", "minLength": 0, "maxLength": 140 },
+        "schoolCenterCode": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["active", "pending", "disabled"] },
+        "inviteId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "role",
+        "username",
+        "fullName",
+        "email",
+        "phoneNumber",
+        "province",
+        "district",
+        "schoolName",
+        "schoolCenterCode",
+        "status",
+        "inviteId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OfficialInvite": {
+      "title": "Official Pre-Authorization",
+      "description": "System Admin pre-authorization enabling a verified PEO or DEBS official to claim their account.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["peo", "debs"] },
+        "username": { "type": "string", "minLength": 3, "maxLength": 48, "pattern": "^[a-zA-Z0-9._-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "province": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "district": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "status": { "type": "string", "enum": ["pending", "claimed", "disabled"] },
+        "claimedByUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "role",
+        "username",
+        "fullName",
+        "email",
+        "province",
+        "district",
+        "status",
+        "claimedByUid",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ResultSubmission": {
+      "title": "Result Submission",
+      "description": "School examination analysis submitted by a Guidance Teacher or System Admin.",
+      "type": "object",
+      "properties": {
+        "submittedByUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "submittedByUsername": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "schoolName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "schoolCenterCode": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "province": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "district": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "examLevel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "academicYear": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "term": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "totalCandidates": { "type": "integer" },
+        "femaleCount": { "type": "integer" },
+        "maleCount": { "type": "integer" },
+        "passRate": { "type": "number" },
+        "qualityPassRate": { "type": "number" },
+        "meanScore": { "type": "number" },
+        "summary": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "submittedByUserId",
+        "submittedByUsername",
+        "schoolName",
+        "schoolCenterCode",
+        "province",
+        "district",
+        "examLevel",
+        "academicYear",
+        "term",
+        "fileName",
+        "totalCandidates",
+        "femaleCount",
+        "maleCount",
+        "passRate",
+        "qualityPassRate",
+        "meanScore",
+        "summary",
+        "createdAt"
+      ]
+    },
+    "BrandingSettings": {
+      "title": "Branding Settings",
+      "description": "Global organization branding configuration for exports and headers.",
+      "type": "object",
+      "properties": {
+        "organizationName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subHeader": { "type": "string", "minLength": 0, "maxLength": 180 },
+        "primaryColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "accentColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "footerText": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "logoDataUrl": { "type": "string", "minLength": 0, "maxLength": 500000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "organizationName",
+        "subHeader",
+        "primaryColor",
+        "accentColor",
+        "footerText",
+        "logoDataUrl",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Authoritative System Admin role registry."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles partitioned by Firebase Auth UID."
+    },
+    "/officialInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/OfficialInvite" },
+      "description": "Pre-authorized PEO and DEBS official accounts."
+    },
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/ResultSubmission" },
+      "description": "School exam result analysis records scoped by jurisdiction."
+    },
+    "/branding/{docId}": {
+      "schema": { "$ref": "#/entities/BrandingSettings" },
+      "description": "Global report branding settings (document 'default')."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Edulincore Result Analyser",
+  "description": "Multi-tier academic results analysis, provincial and district rankings, CSV marks processing, branded PDF/CSV reporting, and Google Drive backup for Zambian schools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
